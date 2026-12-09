@@ -8,19 +8,19 @@ This is the Week 6 project for _Mobile Application Development with React Native
 
 ## Lab Task: Server-side Search
 
-I changed `GET /students` so it accepts a `?q=` query. The server checks the name and department of each student and sends back only the ones that match. The search bar in `index.tsx` now sends what the user types to the server instead of filtering the list in the app.
+I changed GET /students so it accepts a "?q=" query. The server checks the name and department of each student and sends back only the ones that match. The search bar in index.tsx now sends what the user types to the server instead of filtering the list in the app.
 
 The app waits 300ms after typing stops and then makes the request. The server only returns which students match. The list on screen still comes from the context, so adding, removing and editing a student still work.
 
-### Server-side vs client-side filtering
+### Server side vs client side filtering
 
-Client-side (what I had before):
+Client side:
 
 - It is fast because there is no network request.
 - It works offline once the list is loaded.
 - It is simple, just one useMemo.
 
-Server-side (what I have now):
+Server side:
 
 - It only sends the matching students, so it works better when there is a lot of data.
 - It always searches the latest data on the server.
