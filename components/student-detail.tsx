@@ -1,5 +1,6 @@
 // components/student-detail.tsx
 
+import { useEffect } from "react";
 import {
   Alert,
   Platform,
@@ -18,8 +19,21 @@ interface StudentDetailProps {
 }
 
 export default function StudentDetail({ student }: StudentDetailProps) {
-  // Week 5: dispatch is available from the global context
   const { dispatch } = useStudents();
+
+  useEffect(() => {
+    api
+      .get<Student>(`/students/${student.id}`)
+      .then(({ data }) => {
+        dispatch({
+          type: "UPDATE_STUDENT",
+          payload: { id: student.id, changes: data },
+        });
+      })
+      .catch(() => {
+        showAlert("Error", "Could not load student details.");
+      });
+  }, [student.id, dispatch]);
 
   const removeStudent = async () => {
     try {
