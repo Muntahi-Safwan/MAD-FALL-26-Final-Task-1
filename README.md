@@ -6,6 +6,27 @@ A searchable, scrollable list of student profile cards with a tappable detail vi
 
 This is the Week 6 project for _Mobile Application Development with React Native & Expo_ at the Department of Computer Science, Faculty of Science and Technology, American International University-Bangladesh (AIUB). It extends the Week 5 StudentDirectory and follows the Week 6 lab manual, "Advanced Hooks — Extending StudentDirectory with a Statistics Screen".
 
+## Lab Task: Server-side Search
+
+I changed `GET /students` so it accepts a `?q=` query. The server checks the name and department of each student and sends back only the ones that match. The search bar in `index.tsx` now sends what the user types to the server instead of filtering the list in the app.
+
+The app waits 300ms after typing stops and then makes the request. The server only returns which students match. The list on screen still comes from the context, so adding, removing and editing a student still work.
+
+### Server-side vs client-side filtering
+
+Client-side (what I had before):
+
+- It is fast because there is no network request.
+- It works offline once the list is loaded.
+- It is simple, just one useMemo.
+
+Server-side (what I have now):
+
+- It only sends the matching students, so it works better when there is a lot of data.
+- It always searches the latest data on the server.
+- The search rules are in one place and not copied into every app.
+- It is slower because every search needs a request to the server.
+
 ## Features
 
 - **Dynamic list:** students render in a `FlatList` with `keyExtractor`, `renderItem`, and an empty-state message.
@@ -108,13 +129,13 @@ StudentDirectory/
 
 ```ts
 export interface Student {
-    id: string;
-    name: string;
-    studentId: string;
-    department: string;
-    bio: string;
-    skills: string[];
-    avatarUrl: string;
+  id: string;
+  name: string;
+  studentId: string;
+  department: string;
+  bio: string;
+  skills: string[];
+  avatarUrl: string;
 }
 ```
 
@@ -181,16 +202,16 @@ git commit -m "Add Statistics screen with useMemo dept breakdown and top skills"
 
 Each branch holds the finished code at the end of one lab session. Start a new lab from the branch of the previous session.
 
-| Branch | State of the project |
-| --- | --- |
-| `week-02` | Directory list with search and tap-to-select detail card |
-| `week-04` | Week 2 plus the AddStudent form (controlled inputs, live validation, fake async submit) |
-| `week-05` | Week 4 plus global state with `useReducer` + `useContext`, an `add-student` route, and Remove Student |
-| `week-06` | Starter for the Week 6 lab. Identical code to `week-05` |
+| Branch             | State of the project                                                                                      |
+| ------------------ | --------------------------------------------------------------------------------------------------------- |
+| `week-02`          | Directory list with search and tap-to-select detail card                                                  |
+| `week-04`          | Week 2 plus the AddStudent form (controlled inputs, live validation, fake async submit)                   |
+| `week-05`          | Week 4 plus global state with `useReducer` + `useContext`, an `add-student` route, and Remove Student     |
+| `week-06`          | Starter for the Week 6 lab. Identical code to `week-05`                                                   |
 | `week-06-complete` | Finished Week 6 lab: `useDebounce`, `useMemo`, `useCallback`, `useRef` auto-focus, and the Statistics tab |
-| `async-starter` | Starter for the Week 7 lab (AsyncStorage). Identical code to `week-06-complete` |
-| `async-complete` | Finished Week 7 lab: AsyncStorage persistence with a `LOAD` action and a loading guard |
-| `rest-api-starter` | Starter for the Week 8 lab (REST APIs). Identical code to `async-complete` |
+| `async-starter`    | Starter for the Week 7 lab (AsyncStorage). Identical code to `week-06-complete`                           |
+| `async-complete`   | Finished Week 7 lab: AsyncStorage persistence with a `LOAD` action and a loading guard                    |
+| `rest-api-starter` | Starter for the Week 8 lab (REST APIs). Identical code to `async-complete`                                |
 
 Week 3 builds a separate app (NewsReader), so there is no `week-03` branch here.
 
