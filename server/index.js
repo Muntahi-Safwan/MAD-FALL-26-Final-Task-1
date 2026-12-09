@@ -98,7 +98,16 @@ let students = [
 ];
 
 app.get("/students", (req, res) => {
-  res.json(students);
+  const q = (req.query.q ?? "").toString().trim().toLowerCase();
+  if (!q) {
+    return res.json(students);
+  }
+  const results = students.filter(
+    (s) =>
+      s.name.toLowerCase().includes(q) ||
+      s.department.toLowerCase().includes(q),
+  );
+  res.json(results);
 });
 
 // Get students by id

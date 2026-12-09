@@ -19,10 +19,13 @@ import StudentDetail from "@/components/student-detail";
 import { useStudents } from "@/context/students-context";
 // NEW (Week 6): custom debounce hook
 import { useDebounce } from "@/hooks/use-debounce";
+import { showAlert } from "@/services/alert";
+import { api } from "@/services/api";
 
 export default function HomeScreen() {
   // State 1: the current search query
   const [query, setQuery] = useState<string>("");
+  const [matchIds, setMatchIds] = useState<string[] | null>(null);
 
   // NEW (Week 6): a ref to the search TextInput, so we can focus it from code
   const searchRef = useRef<TextInput>(null);
@@ -50,23 +53,34 @@ export default function HomeScreen() {
     setSelectedStudent((prev) => (prev?.id === student.id ? null : student));
   }, []);
 
-  // NEW (Week 5): derive the selected student from the global list.
-  // If the selected student was removed, this becomes null and the
-  // detail panel closes on its own.
   const selected = students.find((s) => s.id === selectedStudent?.id) ?? null;
 
-  // Derived value: filter students based on query
-  // This is NOT state — it is computed from state.
-  // NEW (Week 6): useMemo. Only recomputes when students or debouncedQuery change.
-  // Tapping a student (setSelectedStudent) does NOT re-run this.
-  const filtered = useMemo(() => {
-    return students.filter((s) => {
-      return (
-        s.name.toLowerCase().includes(debouncedQuery.toLowerCase()) || // check if name matches query OR
-        s.department.toLowerCase().includes(debouncedQuery.toLowerCase()) // check if department matches query
-      );
-    });
-  }, [students, debouncedQuery]);
+  useEffect(() => {
+    const q = debouncedQuery.trim();
+    if (!q) {
+      setMatchIds(null);
+      return;
+    }
+    let cancelled = false;
+    api
+      .get<Student[]>("/students", { params: { q } })
+      .then(({ data }) => {
+        if (!cancelled) setMatchIds(data.map((s) => s.id));
+      })
+      .catch(() => {
+        if (!cancelled)
+          showAlert("Error", "Search failed. Is the server running?");
+      });
+    return () => {
+      cancelled = true; // ignore stale responses from older queries
+    };
+  }, [debouncedQuery]);
+
+  const filtered = useMemo(
+    () =>
+      matchIds ? students.filter((s) => matchIds.includes(s.id)) : students,
+    [students, matchIds],
+  );
 
   // NEW (Week 7): show a spinner while AsyncStorage is loading.
   // This guard sits after every hook, so the hook order never changes.
