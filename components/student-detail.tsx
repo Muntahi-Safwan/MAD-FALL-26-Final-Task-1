@@ -1,12 +1,13 @@
 // components/student-detail.tsx
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   Alert,
   Platform,
   Pressable,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { useStudents } from "../context/students-context";
@@ -20,6 +21,28 @@ interface StudentDetailProps {
 
 export default function StudentDetail({ student }: StudentDetailProps) {
   const { dispatch } = useStudents();
+  const [isEditing, setIsEditing] = useState(false);
+  const [draftBio, setDraftBio] = useState(student.bio);
+
+  const startEdit = () => {
+    setDraftBio(student.bio);
+    setIsEditing(true);
+  };
+
+  const saveBio = async () => {
+    try {
+      const { data } = await api.patch<Student>(`/students/${student.id}`, {
+        bio: draftBio,
+      });
+      dispatch({
+        type: "UPDATE_STUDENT",
+        payload: { id: student.id, changes: { bio: data.bio } },
+      });
+      setIsEditing(false);
+    } catch {
+      showAlert("Error", "Could not save bio. Is the server running?");
+    }
+  };
 
   useEffect(() => {
     api
@@ -71,7 +94,34 @@ export default function StudentDetail({ student }: StudentDetailProps) {
 
       {/* Bio */}
       <Text style={styles.sectionLabel}>About</Text>
-      <Text style={styles.bio}>{student.bio}</Text>
+      {isEditing ? (
+        <>
+          <TextInput
+            style={styles.bioInput}
+            value={draftBio}
+            onChangeText={setDraftBio}
+            multiline
+          />
+          <View style={styles.editRow}>
+            <Pressable style={styles.saveButton} onPress={saveBio}>
+              <Text style={styles.saveText}>Save</Text>
+            </Pressable>
+            <Pressable
+              style={styles.cancelButton}
+              onPress={() => setIsEditing(false)}
+            >
+              <Text style={styles.cancelText}>Cancel</Text>
+            </Pressable>
+          </View>
+        </>
+      ) : (
+        <>
+          <Text style={styles.bio}>{student.bio}</Text>
+          <Pressable onPress={startEdit}>
+            <Text style={styles.editLink}>Edit bio</Text>
+          </Pressable>
+        </>
+      )}
 
       {/* Skills */}
       <Text style={styles.sectionLabel}>Skills</Text>
@@ -174,5 +224,38 @@ const styles = StyleSheet.create({
     color: "#EF4444",
     fontSize: 13,
     fontWeight: "600",
+  },
+  bioInput: {
+    fontSize: 13,
+    color: "#0D1F4E",
+    borderWidth: 1,
+    borderColor: "#BFDBFE",
+    borderRadius: 8,
+    padding: 10,
+    minHeight: 70,
+    textAlignVertical: "top",
+    marginBottom: 10,
+  },
+  editRow: { flexDirection: "row", gap: 8, marginBottom: 14 },
+  saveButton: {
+    backgroundColor: "#0D9488",
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  saveText: { color: "#FFFFFF", fontSize: 13, fontWeight: "600" },
+  cancelButton: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "#94A3B8",
+  },
+  cancelText: { color: "#64748B", fontSize: 13, fontWeight: "600" },
+  editLink: {
+    color: "#0D9488",
+    fontSize: 12,
+    fontWeight: "600",
+    marginBottom: 14,
   },
 });

@@ -134,6 +134,20 @@ app.post("/students", (req, res) => {
   res.status(201).json(newStudent);
 });
 
+app.patch("/students/:id", (req, res) => {
+  const student = students.find((s) => s.id === req.params.id);
+  if (!student) {
+    return res.status(404).json({ error: "Student not found" });
+  }
+  const allowed = ["name", "studentId", "department", "bio", "skills"];
+  for (const key of allowed) {
+    if (req.body[key] !== undefined) {
+      student[key] = req.body[key];
+    }
+  }
+  res.json(student);
+});
+
 // DELETE /students/:id — remove a student by id
 app.delete("/students/:id", (req, res) => {
   const { id } = req.params;
